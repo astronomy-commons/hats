@@ -1,3 +1,4 @@
+from datetime import datetime
 from importlib.metadata import version
 
 import pytest
@@ -195,6 +196,12 @@ def test_provenance_dict(small_sky_dir):
     assert "hats_version" in provenance_dict
 
     assert "hats_estsize" not in provenance_dict
+
+
+def test_new_provenance_creation_date_is_iso8601_utc(small_sky_dir):
+    creation_date = TableProperties.new_provenance_dict(small_sky_dir)["hats_creation_date"]
+    parsed = datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%SZ")
+    assert parsed.strftime("%Y-%m-%dT%H:%M:%SZ") == creation_date
 
 
 def test_new_provenance_dict(small_sky_dir, tmp_path):
