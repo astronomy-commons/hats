@@ -173,7 +173,7 @@ def test_read_parquet_data_remote_keeps_protocol(mocker):
     read_parquet = mocker.spy(npd, "read_parquet")
     dataframe = read_parquet_file_to_pandas(test_file_path)
     pd.testing.assert_frame_equal(dataframe, random_df)
-    assert read_parquet.call_args.args[0].startswith("memory://")
+    assert read_parquet.call_args.args[0].protocol == "memory"
 
 
 def test_read_parquet_dataset(small_sky_dir, small_sky_order1_dir):
