@@ -526,14 +526,12 @@ def read_parquet_file_to_pandas(
         return npd.read_parquet(
             file_pointers,
             partitioning=None,  # Avoid the ArrowTypeError described in #367
-            is_dir=is_dir,
+            is_dir=False,
             **kwargs,
         )
 
     if _parquet_precache_all_bytes(file_pointer):  # pragma: no cover
-        return npd.read_parquet(
-            BytesIO(file_pointer.read_bytes()), partitioning=None, is_dir=is_dir, **kwargs
-        )
+        return npd.read_parquet(BytesIO(file_pointer.read_bytes()), partitioning=None, is_dir=False, **kwargs)
 
     return npd.read_parquet(
         file_pointer,
