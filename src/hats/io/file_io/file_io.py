@@ -520,10 +520,11 @@ def read_parquet_file_to_pandas(
         is_dir = file_pointer.is_dir()
     if file_pointer.protocol not in ("", "file") and is_dir:
         dir_pointer, url_query = _split_url_query(file_pointer)
-        file_pointers = [path + url_query for path in _list_remote_directory_files(dir_pointer)]
+        file_pointers = [
+            dir_pointer.with_segments(path + url_query) for path in _list_remote_directory_files(dir_pointer)
+        ]
         return npd.read_parquet(
             file_pointers,
-            filesystem=file_pointer.fs,
             partitioning=None,  # Avoid the ArrowTypeError described in #367
             is_dir=is_dir,
             **kwargs,
@@ -534,11 +535,8 @@ def read_parquet_file_to_pandas(
             BytesIO(file_pointer.read_bytes()), partitioning=None, is_dir=is_dir, **kwargs
         )
 
-    # Remote files keep their protocol: nested-pandas picks its reader from the path alone.
-    path = file_pointer.path if file_pointer.protocol in ("", "file") else str(file_pointer)
     return npd.read_parquet(
-        path,
-        filesystem=file_pointer.fs,
+        file_pointer,
         partitioning=None,  # Avoid the ArrowTypeError described in #367
         is_dir=is_dir,
         **kwargs,
