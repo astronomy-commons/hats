@@ -385,7 +385,7 @@ def test_cull_to_fov():
         np.testing.assert_array_equal(m, pix_map[map_indices])
 
 
-def test_cull_to_fov_subsamples_high_order():
+def test_cull_to_fov_averages_high_order():
     plt = pytest.importorskip("matplotlib.pyplot")
 
     order = 10
@@ -411,14 +411,43 @@ def test_cull_to_fov_subsamples_high_order():
     depth_res = max(depth_res, 0)
     assert depth_res < order
 
-    for iter_ord, (pixels, m) in culled_dict.items():
+    for iter_ord, (pixels, merged_values) in culled_dict.items():
         assert iter_ord == depth_res
         assert np.all(np.isin(ipix >> (2 * (order - depth_res)), pixels))
         map_indices = pixels << (2 * (order - depth_res))
-        np.testing.assert_array_equal(m, pix_map[map_indices])
+        # pix_map is arange, so the mean of a merged pixel's consecutive children is first + (n - 1) / 2
+        n_children = 4 ** (order - depth_res)
+        np.testing.assert_allclose(merged_values, pix_map[map_indices] + (n_children - 1) / 2)
 
 
-def test_cull_to_fov_subsamples_multiple_orders():
+def test_cull_to_fov_keeps_sparse_values():
+    """A map with a few non-zero cells keeps them when merged, instead of sampling them away."""
+    plt = pytest.importorskip("matplotlib.pyplot")
+
+    order = 10
+    pix_map = np.zeros(12 * 4**order)
+    # Set the last child of a few order-0 pixels, never the first child of any merged pixel.
+    nonzero = (np.arange(12) + 1) * 4**order - 1
+    pix_map[nonzero] = 100.0
+    map_dict = {order: (np.arange(12 * 4**order), pix_map)}
+    fig = plt.figure(figsize=(10, 5))
+    wcs = WCS(
+        fig,
+        fov=DEFAULT_FOV,
+        center=DEFAULT_CENTER,
+        coordsys=DEFAULT_COORDSYS,
+        rotation=DEFAULT_ROTATION,
+        projection=DEFAULT_PROJECTION,
+    ).w
+    culled_dict = _cull_to_fov(map_dict, wcs)
+    ((merged_order, (_, merged_values)),) = culled_dict.items()
+    assert (merged_values > 0).sum() == len(nonzero)
+    # Averaging preserves the total: each merged value times its number of children sums to the original.
+    n_children = 4 ** (order - merged_order)
+    assert merged_values.sum() * n_children == pytest.approx(pix_map.sum())
+
+
+def test_cull_to_fov_averages_multiple_orders():
     plt = pytest.importorskip("matplotlib.pyplot")
 
     depth = np.array([0, 5, 8, 10])
