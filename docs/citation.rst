@@ -51,6 +51,27 @@ If you used Rubin Data Preview 1 (DP1) with HATS, please also consider citing th
         adsnote       = {Provided by the SAO/NASA Astrophysics Data System}
     }
 
+If you used Rubin Data Preview 2 (DP2) with HATS, please also consider citing the following paper:
+
+.. code-block:: bash
+
+    @ARTICLE{2026arXiv261133419M,
+        author        = {{Malanchev}, Konstantin and {Branton}, Doug and {Campos}, Sandro and {Caplar}, Neven and {Dai}, Mi and {DeLucchi}, Melissa and {Lynn}, Olivia and {Mandelbaum}, Rachel and {McGuire}, Sean and {Timiryasov}, Inar},
+        title         = "{Photometric Uncertainty Correction for Time-Domain Surveys: Vera C. Rubin Data Preview 2 Case Study}",
+        journal       = {arXiv e-prints},
+        keywords      = {Instrumentation and Methods for Astrophysics},
+        year          = 2026,
+        month         = nov,
+        eid           = {arXiv:2611.33419},
+        pages         = {arXiv:2611.33419},
+        doi           = {10.48550/arXiv.2611.33419},
+        archivePrefix = {arXiv},
+        eprint        = {2611.33419},
+        primaryClass  = {astro-ph.IM},
+        adsurl        = {https://ui.adsabs.harvard.edu/abs/2026arXiv261133419M},
+        adsnote       = {Provided by the SAO/NASA Astrophysics Data System}
+    }
+
 To cite the HATS format (and not this software package in particular), we suggest the following:
 
 .. code-block:: bash
