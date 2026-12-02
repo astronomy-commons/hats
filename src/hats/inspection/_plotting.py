@@ -93,7 +93,7 @@ def _cull_to_fov(depth_ipix_d: dict[int, tuple[np.ndarray, np.ndarray]], wcs):
     Modified from mocpy.moc.plot.utils.build_plotting_moc
 
     Any pixels too small are merged to a lower order, with the map values within a lower order pixel being
-    sampled
+    averaged
 
     Parameters
     ----------
@@ -107,7 +107,7 @@ def _cull_to_fov(depth_ipix_d: dict[int, tuple[np.ndarray, np.ndarray]], wcs):
     -------
     dict
         A new map with the same datatype of depth_ipix_d, with any pixels outside the plot's FOV removed,
-        and any pixels too small merged with their map values subsampled.
+        and any pixels too small merged with their map values averaged.
     """
 
     depth_ipix_d = _merge_too_small_pixels(depth_ipix_d, wcs)
@@ -134,7 +134,7 @@ def _cull_to_fov(depth_ipix_d: dict[int, tuple[np.ndarray, np.ndarray]], wcs):
 
 def _merge_too_small_pixels(depth_ipix_d: dict[int, tuple[np.ndarray, np.ndarray]], wcs):
     """Merges any pixels too small in a map to a lower order, with the map values within a lower order pixel
-    being sampled
+    being averaged
     """
     if not depth_ipix_d:
         raise ValueError("No pixels remain. Cannot merge or plot an empty pixel map.")
@@ -157,9 +157,13 @@ def _merge_too_small_pixels(depth_ipix_d: dict[int, tuple[np.ndarray, np.ndarray
             else:
                 ipix_depth_res = ip >> (2 * (d - depth_res))
                 # Get the unique pixels at the maximum depth resolution
-                unique_ipix, unique_indices = np.unique(ipix_depth_res, return_index=True)
-                # Get the first values from the map for each lower order pixel
-                vals_depth_res = vals[unique_indices]
+                unique_ipix, inverse, counts = np.unique(
+                    ipix_depth_res, return_inverse=True, return_counts=True
+                )
+                # Average the map values of the children present in each lower order pixel.
+                # Sampling a single child instead drops sparse values: a map with a few
+                # non-zero cells can come out all zero, which breaks log-scaled plots.
+                vals_depth_res = np.bincount(inverse, weights=vals, minlength=len(unique_ipix)) / counts
                 if depth_res not in new_ipix_d:
                     new_ipix_d[depth_res] = (unique_ipix, vals_depth_res)
                 else:
