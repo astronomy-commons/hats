@@ -21,6 +21,7 @@ from hats.catalog.partition_info import PartitionInfo
 from hats.io import file_io, paths
 from hats.loaders import read_hats
 from hats.pixel_math.healpix_pixel import INVALID_PIXEL
+from hats.pixel_math.spatial_index import SPATIAL_INDEX_ORDER
 from hats.pixel_math.healpix_pixel_function import sort_pixels
 
 # Allow f-strings here - this is all very logging-forward functionality.
@@ -193,6 +194,7 @@ def _is_valid_catalog_strict(pointer):
     is_valid &= _check_matching_pixels(catalog)
     is_valid &= _check_columns_in_schema(catalog)
     is_valid &= _check_skymaps(catalog)
+    is_valid &= _check_column_ranges(catalog)
 
     # Print a few more stats
     logging.info(
@@ -277,6 +279,71 @@ def _check_matching_pixels(catalog):
             "Partition pixels differ between partition_info and parquet paths\n"
             f"Extra: {sorted(set(parquet_path_pixels) - set(expected_pixels))} \n"
             f"Missing: {sorted(set(expected_pixels) - set(parquet_path_pixels))}"
+        )
+        is_valid = False
+
+    if (hats_order := catalog.catalog_info.extra_dict().get("hats_order")) is not None:
+        if int(hats_order) < catalog.partition_info.get_highest_order():
+            logging.error("There are partitions of higher order than the hats_order property")
+            is_valid = False
+    return is_valid
+
+
+def _check_column_ranges(catalog):
+    """For the special columns found in the `hats.properties` file, make sure that they have reasonable
+    min and max values, according to the parquet metadata.
+
+    - ra and dec column
+    - healpix column
+    """
+    is_valid = True
+
+    column_stats = catalog.aggregate_column_statistics(exclude_hats_columns=False)
+
+    if len(column_stats) == 0:
+        logging.warning("Could not load column statistics for catalog.")
+        return is_valid
+
+    is_valid &= _check_stats_in_range(catalog.catalog_info.ra_column, column_stats, -360, 360)
+    is_valid &= _check_stats_in_range(catalog.catalog_info.dec_column, column_stats, -360, 360)
+    if catalog.has_healpix_column():
+        if catalog.catalog_info.healpix_order is None:
+            healpix_order = SPATIAL_INDEX_ORDER
+        else:
+            healpix_order = catalog.catalog_info.healpix_order
+        is_valid &= _check_stats_in_range(
+            catalog.catalog_info.healpix_column,
+            column_stats,
+            0,
+            hp.order2npix(healpix_order),
+        )
+
+    return is_valid
+
+
+def _check_stats_in_range(column_name, column_stats, reasonable_min, reasonable_max):
+    is_valid = True
+
+    if column_name is None:
+        return is_valid
+    if column_name not in column_stats.index:
+        logging.error(f"Column {column_name} missing")
+        return False
+
+    data_stats = column_stats.loc[column_name]
+    min_value = float(data_stats["min_value"])
+    max_value = float(data_stats["max_value"])
+
+    if min_value < reasonable_min:
+        logging.error(
+            f"Column {column_name} contains values outside of the expected numeric range "
+            f"(expected {reasonable_min} to {reasonable_max}, found minimum of {min_value})"
+        )
+        is_valid = False
+    if max_value > reasonable_max:
+        logging.error(
+            f"Column {column_name} contains values outside of the expected numeric range "
+            f"(expected {reasonable_min} to {reasonable_max}, found maximum of {max_value})"
         )
         is_valid = False
     return is_valid
