@@ -21,8 +21,8 @@ from hats.catalog.partition_info import PartitionInfo
 from hats.io import file_io, paths
 from hats.loaders import read_hats
 from hats.pixel_math.healpix_pixel import INVALID_PIXEL
-from hats.pixel_math.spatial_index import SPATIAL_INDEX_ORDER
 from hats.pixel_math.healpix_pixel_function import sort_pixels
+from hats.pixel_math.spatial_index import SPATIAL_INDEX_ORDER
 
 # Allow f-strings here - this is all very logging-forward functionality.
 # pylint: disable=logging-fstring-interpolation,too-many-branches
@@ -304,14 +304,17 @@ def _check_column_ranges(catalog):
         logging.warning("Could not load column statistics for catalog.")
         return is_valid
 
-    is_valid &= _check_stats_in_range(catalog.catalog_info.ra_column, column_stats, -360, 360)
-    is_valid &= _check_stats_in_range(catalog.catalog_info.dec_column, column_stats, -360, 360)
+    is_valid &= _check_stats_in_range(
+        "Right ascension", catalog.catalog_info.ra_column, column_stats, -360, 360
+    )
+    is_valid &= _check_stats_in_range("Declination", catalog.catalog_info.dec_column, column_stats, -360, 360)
     if catalog.has_healpix_column():
         if catalog.catalog_info.healpix_order is None:
             healpix_order = SPATIAL_INDEX_ORDER
         else:
             healpix_order = catalog.catalog_info.healpix_order
         is_valid &= _check_stats_in_range(
+            "HEALPix spatial index",
             catalog.catalog_info.healpix_column,
             column_stats,
             0,
@@ -321,7 +324,7 @@ def _check_column_ranges(catalog):
     return is_valid
 
 
-def _check_stats_in_range(column_name, column_stats, reasonable_min, reasonable_max):
+def _check_stats_in_range(display_name, column_name, column_stats, reasonable_min, reasonable_max):
     is_valid = True
 
     if column_name is None:
@@ -334,16 +337,10 @@ def _check_stats_in_range(column_name, column_stats, reasonable_min, reasonable_
     min_value = float(data_stats["min_value"])
     max_value = float(data_stats["max_value"])
 
-    if min_value < reasonable_min:
+    if min_value < reasonable_min or max_value > reasonable_max:
         logging.error(
-            f"Column {column_name} contains values outside of the expected numeric range "
-            f"(expected {reasonable_min} to {reasonable_max}, found minimum of {min_value})"
-        )
-        is_valid = False
-    if max_value > reasonable_max:
-        logging.error(
-            f"Column {column_name} contains values outside of the expected numeric range "
-            f"(expected {reasonable_min} to {reasonable_max}, found maximum of {max_value})"
+            f"{display_name} column {column_name} contains values outside of the expected numeric range "
+            f"(expected {reasonable_min} to {reasonable_max}, found {min_value} to {max_value})"
         )
         is_valid = False
     return is_valid
