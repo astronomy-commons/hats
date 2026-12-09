@@ -55,7 +55,7 @@ catalog = lsdb.open_catalog(
 <p>This catalog is represented by the following files and directories:</p>
 <ul>
   <li><a href="{{uris["collection"] or '.'}}/collection.properties"><code>collection.properties</code></a> — textual metadata file describing the HATS collection of catalogs</li>
-  <li><a href="{{uris["primary"]["uri"]}}"><code>{{uris["primary"]["name"]}}</code></a> — main HATS catalog directory
+  <li><a href="{{uris["primary"]["uri"]}}/"><code>{{uris["primary"]["name"]}}/</code></a> — main HATS catalog directory
     <ul>
       <li><a href="{{uris["primary"]["uri"]}}/dataset/"><code>dataset/</code></a> — Apache Parquet dataset directory for the main catalog
         <ul><li>... parquet metadata and data files in sub directories ...</li></ul>
@@ -73,12 +73,12 @@ catalog = lsdb.open_catalog(
     </ul>
   </li>
   {%- for margin in uris["margins"] %}
-  <li><a href="{{margin["uri"]}}"><code>{{margin["name"]}}/</code></a> — {% if loop.first and col_props.default_margin %}default {% endif %}margin catalog to ensure data completeness in cross-matching, the margin threshold is {{ '%.1f' % margin_thresholds[margin["name"]]}} arcseconds
+  <li><a href="{{margin["uri"]}}/"><code>{{margin["name"]}}/</code></a> — {% if loop.first and col_props.default_margin %}default {% endif %}margin catalog to ensure data completeness in cross-matching, the margin threshold is {{ '%.1f' % margin_thresholds[margin["name"]]}} arcseconds
     <ul><li>... margin catalog files and directories ...</li></ul>
   </li>
   {%- endfor %}
   {%- for index in uris["indexes"] %}
-  <li><a href="{{index["uri"]}}"><code>{{index["name"]}}/</code></a> — {% if loop.first and col_props.default_index %}default {% endif %}secondary index catalog for fast queries over column <code>{{index["column"]}}</code>
+  <li><a href="{{index["uri"]}}/"><code>{{index["name"]}}/</code></a> — {% if loop.first and col_props.default_index %}default {% endif %}secondary index catalog for fast queries over column <code>{{index["column"]}}</code>
     <ul><li>... index catalog files and directories ...</li></ul>
   </li>
   {%- endfor %}
