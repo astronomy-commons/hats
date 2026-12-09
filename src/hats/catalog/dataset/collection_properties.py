@@ -1,14 +1,10 @@
-import re
 from pathlib import Path
 from typing import Annotated, Optional
 
-import pandas as pd
 from pydantic import (
     BeforeValidator,
     Field,
     PlainSerializer,
-    ValidationInfo,
-    field_validator,
     model_validator,
 )
 from typing_extensions import Self
@@ -38,6 +34,7 @@ class CollectionProperties(HatsProperties):
         Optional[dict[str, str]],
         Field(default=None),
         PlainSerializer(HatsProperties.serialize_dict_as_space_delimited_list),
+        BeforeValidator(HatsProperties.space_delimited_dict),
     ]
     default_index: Optional[str] = Field(default=None)
 
@@ -45,51 +42,11 @@ class CollectionProperties(HatsProperties):
         Optional[dict[str, str]],
         Field(default=None),
         PlainSerializer(HatsProperties.serialize_dict_as_space_delimited_list),
+        BeforeValidator(HatsProperties.space_delimited_dict),
     ]
     """Extensions of this collection, each holding a set of additional columns, and described
     by an ``<extension>.properties`` file. Maps the alias of each extension to the path to that file,
     relative to the collection root or absolute."""
-
-    @field_validator("all_indexes", "all_extensions", mode="before")
-    @classmethod
-    def space_delimited_dict(cls, str_value: str, info: ValidationInfo) -> dict[str, str]:
-        """Convert a space-delimited list string of key-value pairs into a python dict of strings.
-
-        Parameters
-        ----------
-        str_value: str
-            a space-delimited list string
-        info: ValidationInfo
-            information about the field being validated
-
-        Returns
-        -------
-        dict[str, str]
-            a python dict of strings
-
-        Raises
-        ------
-        ValueError
-            if the string list has an odd number of elements (and so is not pairs of
-            name and path)
-        """
-        if str_value is None:
-            return None
-        if pd.api.types.is_dict_like(str_value):
-            return dict(str_value)
-        if not str_value or not isinstance(str_value, str):
-            return None
-        # Split on a few kinds of delimiters (just to be safe), and remove duplicates
-        str_values = list(filter(None, re.split(";| |,|\n", str_value)))
-        ## Convert empty strings and empty lists to None
-        if len(str_values) % 2 != 0:
-            raise ValueError(f"Collection {info.field_name} should contain pairs of name and path")
-        all_index_dict = {}
-        for index_start in range(0, len(str_values), 2):
-            key = str_values[index_start]
-            value = str_values[index_start + 1]
-            all_index_dict[key] = value
-        return all_index_dict
 
     @model_validator(mode="after")
     def check_default_margin_exists(self) -> Self:

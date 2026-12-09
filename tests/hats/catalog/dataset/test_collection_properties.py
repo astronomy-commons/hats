@@ -234,54 +234,6 @@ def test_read_collection_all_indexes_not_specified(small_sky_collection_dir, tmp
 
 
 def test_collection_parsing():
-    ## Confirm we can pass in already dict- or list-like objects, and get the expected values.
-    ## Space-only delimited
-    results = CollectionProperties.space_delimited_list(
-        "small_sky_order1_margin small_sky_order1_50arcs_margin"
-    )
-    assert results == ["small_sky_order1_margin", "small_sky_order1_50arcs_margin"]
-
-    ## Comma-delimited
-    results = CollectionProperties.space_delimited_list(
-        "small_sky_order1_margin, small_sky_order1_50arcs_margin"
-    )
-    assert results == ["small_sky_order1_margin", "small_sky_order1_50arcs_margin"]
-
-    ## Already a list of strings
-    results = CollectionProperties.space_delimited_list(
-        ["small_sky_order1_margin", "small_sky_order1_50arcs_margin"]
-    )
-    assert results == ["small_sky_order1_margin", "small_sky_order1_50arcs_margin"]
-
-    ## None or empty
-    results = CollectionProperties.space_delimited_list(None)
-    assert results is None
-
-    results = CollectionProperties.space_delimited_list("")
-    assert results is None
-
-    results = CollectionProperties.space_delimited_dict("id small_sky_order1_id_index", None)
-    assert results == {"id": "small_sky_order1_id_index"}
-
-    ## Comma-delimited
-    results = CollectionProperties.space_delimited_dict(
-        "id small_sky_order1_id_index, ra small_sky_ra_index", None
-    )
-    assert results == {"id": "small_sky_order1_id_index", "ra": "small_sky_ra_index"}
-
-    ## Already a dict of strings
-    results = CollectionProperties.space_delimited_dict(
-        {"id": "small_sky_order1_id_index", "ra": "small_sky_ra_index"}, None
-    )
-    assert results == {"id": "small_sky_order1_id_index", "ra": "small_sky_ra_index"}
-
-    ## None or empty
-    results = CollectionProperties.space_delimited_dict(None, None)
-    assert results is None
-
-    results = CollectionProperties.space_delimited_dict("", None)
-    assert results is None
-
     simple_properties = CollectionProperties(
         name="small_sky_01",
         hats_primary_table_url="small_sky_order1",

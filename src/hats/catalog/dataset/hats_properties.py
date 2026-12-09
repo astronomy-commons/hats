@@ -1,13 +1,12 @@
 import re
 from datetime import datetime, timezone
-from functools import reduce
 from importlib.metadata import version
 from pathlib import Path
 from typing import Iterable
 
 import pandas as pd
 from jproperties import Properties
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, ValidationInfo
 from typing_extensions import Self
 from upath import UPath
 
@@ -110,6 +109,46 @@ class HatsProperties(BaseModel):
         return int_list
 
     @classmethod
+    def space_delimited_dict(cls, str_value: str, info: ValidationInfo) -> dict[str, str]:
+        """Convert a space-delimited list string of key-value pairs into a python dict of strings.
+
+        Parameters
+        ----------
+        str_value: str
+            a space-delimited list string
+        info: ValidationInfo
+            information about the field being validated
+
+        Returns
+        -------
+        dict[str, str]
+            a python dict of strings
+
+        Raises
+        ------
+        ValueError
+            if the string list has an odd number of elements (and so is not pairs of
+            name and path)
+        """
+        if str_value is None:
+            return None
+        if pd.api.types.is_dict_like(str_value):
+            return dict(str_value)
+        if not str_value or not isinstance(str_value, str):
+            return None
+        # Split on a few kinds of delimiters (just to be safe), and remove duplicates
+        str_values = list(filter(None, re.split(";| |,|\n", str_value)))
+        ## Convert empty strings and empty lists to None
+        if len(str_values) % 2 != 0:
+            raise ValueError(f"Collection {info.field_name} should contain pairs of name and path")
+        all_index_dict = {}
+        for index_start in range(0, len(str_values), 2):
+            key = str_values[index_start]
+            value = str_values[index_start + 1]
+            all_index_dict[key] = value
+        return all_index_dict
+
+    @classmethod
     def serialize_list_as_space_delimited_list(cls, str_list: Iterable[str]) -> str:
         """Convert a python list of strings into a space-delimited string.
 
@@ -143,8 +182,7 @@ class HatsProperties(BaseModel):
         """
         if str_dict is None or len(str_dict) == 0:
             return ""
-        str_list = list(reduce(lambda x, y: x + y, str_dict.items()))
-        return " ".join(str_list)
+        return " ".join([f"{x} {y}" for x, y in str_dict.items()])
 
     def explicit_dict(self, by_alias=False, exclude_none=True):
         """Create a dict, based on fields that have been explicitly set, and are not "extra" keys.
