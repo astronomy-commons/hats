@@ -70,6 +70,9 @@ def test_properties_int_list_parsing():
     results = HatsProperties.space_delimited_int_list([0, 2, 5])
     assert results == [0, 2, 5]
 
+    results = HatsProperties.space_delimited_int_list("0\t2\t5")
+    assert results == [0, 2, 5]
+
     results = HatsProperties.space_delimited_int_list([0, 5, 2, 5])
     assert results == [0, 2, 5]
 

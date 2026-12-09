@@ -40,6 +40,8 @@ KNOWN_PROVENANCE_FIELDS = [
     "publisher_id",
 ]
 
+_RE_SPACE_DELIMITERS = re.compile(";| |,|\t|\n")
+
 
 class HatsProperties(BaseModel):
     """Container class for catalog metadata"""
@@ -69,7 +71,7 @@ class HatsProperties(BaseModel):
             ## Convert empty strings and empty lists to None
             return None
         # Split on a few kinds of delimiters (just to be safe), and remove duplicates
-        return list(filter(None, re.split(";| |,|\t|\n", str_value)))
+        return list(filter(None, _RE_SPACE_DELIMITERS.split(str_value)))
 
     @classmethod
     def space_delimited_int_list(cls, str_value: str | list[int]) -> list[int]:
@@ -97,7 +99,7 @@ class HatsProperties(BaseModel):
             return [str_value]
         if isinstance(str_value, str):
             # Split on a few kinds of delimiters (just to be safe)
-            int_list = [int(token) for token in list(filter(None, re.split(";| |,|\n", str_value)))]
+            int_list = [int(token) for token in list(filter(None, _RE_SPACE_DELIMITERS.split(str_value)))]
         elif isinstance(str_value, list) and all(isinstance(elem, int) for elem in str_value):
             int_list = str_value
         else:
@@ -137,7 +139,7 @@ class HatsProperties(BaseModel):
         if not str_value or not isinstance(str_value, str):
             return None
         # Split on a few kinds of delimiters (just to be safe), and remove duplicates
-        str_values = list(filter(None, re.split(";| |,|\n", str_value)))
+        str_values = list(filter(None, _RE_SPACE_DELIMITERS.split(str_value)))
         ## Convert empty strings and empty lists to None
         if len(str_values) % 2 != 0:
             raise ValueError(f"Collection {info.field_name} should contain pairs of name and path")
