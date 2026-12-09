@@ -70,7 +70,7 @@ class HatsProperties(BaseModel):
             ## Convert empty strings and empty lists to None
             return None
         # Split on a few kinds of delimiters (just to be safe), and remove duplicates
-        return list(filter(None, re.split(";| |,|\n", str_value)))
+        return list(filter(None, re.split(";| |,|\t|\n", str_value)))
 
     @classmethod
     def space_delimited_int_list(cls, str_value: str | list[int]) -> list[int]:

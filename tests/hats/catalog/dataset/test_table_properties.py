@@ -64,6 +64,31 @@ skymap_alt_orders 2 3 4
     assert table_properties_using_list == table_properties
 
 
+def test_properties_string_list_parsing():
+    results = TableProperties.space_delimited_list("id ra dec")
+    assert results == ["id", "ra", "dec"]
+
+    # Duplicates are allowed
+    results = TableProperties.space_delimited_list("id ra dec dec")
+    assert results == ["id", "ra", "dec", "dec"]
+
+    # Extra whitespace should be ignored
+    results = TableProperties.space_delimited_list("  id   ra   dec ")
+    assert results == ["id", "ra", "dec"]
+
+    # It's also ok to provide a list of strings.
+    results = TableProperties.space_delimited_list(["id", "ra", "dec"])
+    assert results == ["id", "ra", "dec"]
+
+    # Commas are also a fine delimiter
+    results = TableProperties.space_delimited_list("id,ra,dec")
+    assert results == ["id", "ra", "dec"]
+
+    # Tabs should work as well as spaces
+    results = TableProperties.space_delimited_list("id\tra\tdec ")
+    assert results == ["id", "ra", "dec"]
+
+
 def test_properties_int_list_parsing():
     results = TableProperties.space_delimited_int_list("0 2 5")
     assert results == [0, 2, 5]
