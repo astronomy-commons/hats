@@ -36,7 +36,7 @@ dependencies = [
     "pyarrow>=14.0.1,!=19.0.0,!=21.0.0; platform_system == 'Windows'",
     "pyarrow>=14.0.1,!=19.0.0; platform_system != 'Windows'",
 
-    "pydantic>=2.0",
+    "pydantic>=2.12.1",
     "scipy>=1.7.2",
     "typing-extensions>=4.3.0",
     "universal-pathlib>=0.3.1",
