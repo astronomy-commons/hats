@@ -250,7 +250,7 @@ all_indexes=foo {catalog_relative}
 
 def test_is_valid_catalog_missing_columns(tmp_path, small_sky_source_dir, caplog):
     """Using a totally valid copy of the small sky collection, modify the
-    `collection.properties` file to point to the wrong types of catalogs."""
+    `hats.properties` file to use the wrong columns for radec."""
     shutil.copytree(small_sky_source_dir, tmp_path / "copy")
 
     properties = """#HATS Catalog
@@ -277,6 +277,42 @@ hats_skymap_alt_orders=2 4
     assert "Right ascension coordinate column not found in catalog" in captured
     assert "Declination coordinate column not found in catalog" in captured
     assert "HEALPix spatial index column not found in catalog" in captured
+
+
+def test_is_valid_catalog_column_values_out_of_range(tmp_path, small_sky_source_dir, caplog):
+    """Using a totally valid copy of the small sky collection, modify the
+    `hats.properties` file to use the different columns for radec that have values
+    outside a reasonable range."""
+    shutil.copytree(small_sky_source_dir, tmp_path / "copy")
+
+    properties = """#HATS Catalog
+obs_collection=small_sky_source
+dataproduct_type=object
+hats_col_ra=source_ra
+hats_col_dec=mjd
+hats_col_healpix=_healpix_29
+hats_col_healpix_order=2
+hats_skymap_order=6
+hats_skymap_alt_orders=2 4
+"""
+    with (tmp_path / "copy" / "hats.properties").open("w", encoding="utf-8") as file:
+        file.write(properties)
+
+    caplog.clear()
+    caplog.at_level(logging.INFO)
+    assert not is_valid_catalog(tmp_path / "copy", strict=True)
+
+    captured = caplog.text
+
+    assert "Validating catalog at path" in captured
+    assert (
+        "Declination column mjd contains values outside of the expected numeric range (expected -360 to 360,"
+        in captured
+    )
+    assert (
+        "HEALPix spatial index column _healpix_29 contains values outside of the expected numeric range"
+        in captured
+    )
 
 
 def test_is_valid_catalog_wrong_skymap_orders(tmp_path, small_sky_source_dir, caplog):
