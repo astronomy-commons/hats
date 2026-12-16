@@ -1,13 +1,13 @@
 import re
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
-from typing import Iterable
+from typing import Self
 
 import pandas as pd
 from jproperties import Properties
 from pydantic import BaseModel, ConfigDict, ValidationInfo
-from typing_extensions import Self
 from upath import UPath
 
 from hats.io import size_estimates

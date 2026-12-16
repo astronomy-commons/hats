@@ -1,8 +1,7 @@
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated, Self
 
 from pydantic import BeforeValidator, Field, PlainSerializer, model_validator
-from typing_extensions import Self
 from upath import UPath
 
 from hats.catalog.catalog_type import CatalogType
@@ -31,58 +30,58 @@ class TableProperties(HatsProperties):
 
     catalog_name: str = Field(alias="obs_collection")
     catalog_type: CatalogType = Field(alias="dataproduct_type")
-    total_rows: Optional[int] = Field(default=None, alias="hats_nrows")
+    total_rows: int | None = Field(default=None, alias="hats_nrows")
 
-    ra_column: Optional[str] = Field(default=None, alias="hats_col_ra")
-    dec_column: Optional[str] = Field(default=None, alias="hats_col_dec")
+    ra_column: str | None = Field(default=None, alias="hats_col_ra")
+    dec_column: str | None = Field(default=None, alias="hats_col_dec")
     default_columns: Annotated[
-        Optional[list[str]],
+        list[str] | None,
         Field(default=None, alias="hats_cols_default"),
         PlainSerializer(HatsProperties.serialize_list_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_list),
     ]
     """Which columns should be read from parquet files, when user doesn't otherwise specify."""
 
-    healpix_column: Optional[str] = Field(default=None, alias="hats_col_healpix")
+    healpix_column: str | None = Field(default=None, alias="hats_col_healpix")
     """Column name that provides a spatial index of healpix values at some fixed, high order.
     A typical value would be ``_healpix_29``, but can vary."""
 
-    healpix_order: Optional[int] = Field(default=None, alias="hats_col_healpix_order")
+    healpix_order: int | None = Field(default=None, alias="hats_col_healpix_order")
     """For the spatial index of healpix values in ``hats_col_healpix``
     what is the fixed, high order. A typicaly value would be 29, but can vary."""
 
-    primary_catalog: Optional[str] = Field(default=None, alias="hats_primary_table_url")
+    primary_catalog: str | None = Field(default=None, alias="hats_primary_table_url")
     """Reference to object catalog. Relevant for nested, margin, association, and index."""
 
-    margin_threshold: Optional[float] = Field(default=None, alias="hats_margin_threshold")
+    margin_threshold: float | None = Field(default=None, alias="hats_margin_threshold")
     """Threshold of the pixel boundary, expressed in arcseconds."""
 
-    primary_column: Optional[str] = Field(default=None, alias="hats_col_assn_primary")
+    primary_column: str | None = Field(default=None, alias="hats_col_assn_primary")
     """Column name in the primary (left) side of join."""
 
-    primary_column_association: Optional[str] = Field(default=None, alias="hats_col_assn_primary_assn")
+    primary_column_association: str | None = Field(default=None, alias="hats_col_assn_primary_assn")
     """Column name in the association table that matches the primary (left) side of join."""
 
-    join_catalog: Optional[str] = Field(default=None, alias="hats_assn_join_table_url")
+    join_catalog: str | None = Field(default=None, alias="hats_assn_join_table_url")
     """Catalog name for the joining (right) side of association."""
 
-    join_column: Optional[str] = Field(default=None, alias="hats_col_assn_join")
+    join_column: str | None = Field(default=None, alias="hats_col_assn_join")
     """Column name in the joining (right) side of join."""
 
-    join_column_association: Optional[str] = Field(default=None, alias="hats_col_assn_join_assn")
+    join_column_association: str | None = Field(default=None, alias="hats_col_assn_join_assn")
     """Column name in the association table that matches the joining (right) side of join."""
 
-    assn_max_separation: Optional[float] = Field(default=None, alias="hats_assn_max_separation")
+    assn_max_separation: float | None = Field(default=None, alias="hats_assn_max_separation")
     """The maximum separation between two points in an association catalog, expressed in arcseconds."""
 
-    contains_leaf_files: Optional[bool] = Field(default=None, alias="hats_assn_leaf_files")
+    contains_leaf_files: bool | None = Field(default=None, alias="hats_assn_leaf_files")
     """Whether or not the association catalog contains leaf parquet files."""
 
-    indexing_column: Optional[str] = Field(default=None, alias="hats_index_column")
+    indexing_column: str | None = Field(default=None, alias="hats_index_column")
     """Column that we provide an index over."""
 
     extra_columns: Annotated[
-        Optional[list[str]],
+        list[str] | None,
         Field(default=None, alias="hats_index_extra_column"),
         PlainSerializer(HatsProperties.serialize_list_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_list),
@@ -99,27 +98,27 @@ class TableProperties(HatsProperties):
     underneath (and then ``'npix_suffix' = '/'``).
     """
 
-    skymap_order: Optional[int] = Field(default=None, alias="hats_skymap_order")
+    skymap_order: int | None = Field(default=None, alias="hats_skymap_order")
     """Nested Order of the healpix skymap stored in the default skymap.fits."""
 
     skymap_alt_orders: Annotated[
-        Optional[list[int]],
+        list[int] | None,
         Field(default=None, alias="hats_skymap_alt_orders"),
         PlainSerializer(HatsProperties.serialize_list_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_int_list),
     ]
     """Nested Order (K) of the healpix skymaps stored in altnernative skymap.K.fits."""
 
-    hats_max_rows: Optional[int] = Field(default=None, alias="hats_max_rows")
+    hats_max_rows: int | None = Field(default=None, alias="hats_max_rows")
     """Maximum number of rows in any partition of the catalog."""
 
-    hats_max_bytes: Optional[int] = Field(default=None, alias="hats_max_bytes")
+    hats_max_bytes: int | None = Field(default=None, alias="hats_max_bytes")
     """Maximum number of bytes in any partition of the catalog."""
 
-    hats_estsize: Optional[int] = Field(default=None, alias="hats_estsize")
+    hats_estsize: int | None = Field(default=None, alias="hats_estsize")
     """Estimated size of the catalog on disk, in kilobytes."""
 
-    moc_sky_fraction: Optional[float] = Field(default=None)
+    moc_sky_fraction: float | None = Field(default=None)
 
     @model_validator(mode="after")
     def check_required(self) -> Self:

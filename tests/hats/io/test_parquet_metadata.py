@@ -143,7 +143,7 @@ def test_write_parquet_metadata_nested(tmp_path, small_sky_nested_dir):
 
     assert (temp_path / "per_partition_statistics.parquet").exists()
 
-    data = pq.read_table((temp_path / "per_partition_statistics.parquet"))
+    data = pq.read_table(temp_path / "per_partition_statistics.parquet")
     assert len(data) == 13
     assert np.sum(data["id::row_count"]) == 131
     assert np.sum(data["lc.source_id::row_count"]) == 16135

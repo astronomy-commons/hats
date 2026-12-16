@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import warnings
 from pathlib import Path
+from typing import Self
 
 import nested_pandas as npd
 import pandas as pd
 import pyarrow as pa
 from deprecated import deprecated  # type: ignore
 from mocpy import MOC
-from typing_extensions import Self
 from upath import UPath
 
 from hats.catalog.catalog_snapshot import CatalogSnapshot

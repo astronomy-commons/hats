@@ -1,7 +1,7 @@
 """Utilities for generating and manipulating object count histograms"""
 
 import warnings
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
