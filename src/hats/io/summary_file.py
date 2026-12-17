@@ -57,8 +57,8 @@ def _gen_metadata_table(catalog: Dataset, total_columns: int | None) -> dict[str
         metadata_table[key] = value
     if isinstance(catalog, HealpixDataset):
         metadata_table["Number of partitions"] = f"{len(catalog.get_healpix_pixels()):,}"
-    if (hats_estsize_kb := props.extra_dict().get("hats_estsize")) is not None:
-        metadata_table["Size on disk"] = human_readable.file_size(int(hats_estsize_kb) * 1024, binary=True)
+    if props.hats_estsize is not None:
+        metadata_table["Size on disk"] = human_readable.file_size(int(props.hats_estsize) * 1024, binary=True)
     if (hats_builder := props.extra_dict().get("hats_builder")) is not None:
         metadata_table["HATS Builder"] = hats_builder
     return metadata_table

@@ -43,6 +43,8 @@ class PartitionInfo:
         int
             int representing highest order.
         """
+        if len(self.pixel_list) == 0:
+            return -1
         max_pixel = np.max(self.pixel_list)
         return max_pixel.order
 
