@@ -6,7 +6,7 @@ NB: Testing validity of generated plots is currently not tested in our unit test
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import astropy.units as u
 import astropy.wcs
@@ -305,7 +305,7 @@ def _initialize_wcs_axes(
     fov: Quantity | tuple[Quantity, Quantity] = None,
     center: SkyCoord | None = None,
     wcs: astropy.wcs.WCS = None,
-    frame_class: Type[BaseFrame] | None = None,
+    frame_class: type[BaseFrame] | None = None,
     ax: WCSAxes | None = None,
     fig: Figure | None = None,
     **kwargs,

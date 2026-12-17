@@ -80,7 +80,7 @@ def test_write_string_to_file(tmp_path):
     test_file_path = tmp_path / "text_file.txt"
     test_string = "this is a test"
     write_string_to_file(test_file_path, test_string, encoding="utf-8")
-    with open(test_file_path, "r", encoding="utf-8") as file:
+    with open(test_file_path, encoding="utf-8") as file:
         data = file.read()
         assert data == test_string
     delete_file(test_file_path)

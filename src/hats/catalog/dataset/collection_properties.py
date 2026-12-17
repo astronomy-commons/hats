@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated, Self
 
 from pydantic import (
     BeforeValidator,
@@ -7,7 +7,6 @@ from pydantic import (
     PlainSerializer,
     model_validator,
 )
-from typing_extensions import Self
 from upath import UPath
 
 from hats.catalog.dataset.hats_properties import HatsProperties
@@ -23,23 +22,23 @@ class CollectionProperties(HatsProperties):
     """Reference to object catalog. Relevant for nested, margin, association, and index."""
 
     all_margins: Annotated[
-        Optional[list[str]],
+        list[str] | None,
         Field(default=None),
         PlainSerializer(HatsProperties.serialize_list_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_list),
     ]
-    default_margin: Optional[str] = Field(default=None)
+    default_margin: str | None = Field(default=None)
 
     all_indexes: Annotated[
-        Optional[dict[str, str]],
+        dict[str, str] | None,
         Field(default=None),
         PlainSerializer(HatsProperties.serialize_dict_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_dict),
     ]
-    default_index: Optional[str] = Field(default=None)
+    default_index: str | None = Field(default=None)
 
     all_extensions: Annotated[
-        Optional[dict[str, str]],
+        dict[str, str] | None,
         Field(default=None),
         PlainSerializer(HatsProperties.serialize_dict_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_dict),

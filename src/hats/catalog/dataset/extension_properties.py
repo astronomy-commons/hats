@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal
 
 from pydantic import (
     BeforeValidator,
@@ -48,23 +48,21 @@ class ExtensionProperties(HatsProperties):
     """Column name in the extension data that matches ``primary_column``."""
 
     extension_columns: Annotated[
-        Optional[list[str]],
+        list[str] | None,
         Field(default=None, alias="hats_ext_cols"),
         PlainSerializer(HatsProperties.serialize_list_as_space_delimited_list),
         BeforeValidator(HatsProperties.space_delimited_list),
     ]
     """The list of columns provided by the extension."""
 
-    extension_join_style: Optional[Literal["left", "inner"]] = Field(
-        default=None, alias="hats_ext_join_style"
-    )
+    extension_join_style: Literal["left", "inner"] | None = Field(default=None, alias="hats_ext_join_style")
     """The type of join to use when joining the extension to its primary catalog."""
 
-    shares_primary_coordinates: Optional[bool] = Field(default=None, alias="hats_ext_shares_primary_coords")
+    shares_primary_coordinates: bool | None = Field(default=None, alias="hats_ext_shares_primary_coords")
     """Whether the extension holds the primary catalog's RA and Dec columns, with their values
     unchanged."""
 
-    extension_product_type: Optional[str] = Field(default=None, alias="hats_product_type_served")
+    extension_product_type: str | None = Field(default=None, alias="hats_product_type_served")
     """Modality of the data that the extension stores."""
 
     def to_properties_file(self, catalog_dir: str | Path | UPath):
