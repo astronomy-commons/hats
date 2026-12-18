@@ -36,6 +36,7 @@ PARQUET_COMMON_METADATA_FILENAME = "_common_metadata"
 DATA_THUMBNAIL_FILENAME = "data_thumbnail.parquet"
 POINT_MAP_FILENAME = "point_map.fits"
 SKYMAP_FILENAME = "skymap.fits"
+CHECKSUM_MANIFEST = "manifest.sha256"
 
 
 def dataset_directory(catalog_base_dir: str | Path | UPath | None) -> UPath:
