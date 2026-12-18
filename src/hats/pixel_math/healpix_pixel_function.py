@@ -32,7 +32,7 @@ def get_pixel_argsort(pixels: list[HealpixPixel]):
 
 
 def sort_pixels(pixels: list[HealpixPixel]):
-    """Perform an sort of a list of HealpixPixels.
+    """Perform a sort of a list of HealpixPixels.
 
     This will order the pixels according to a breadth-first traversal of the healpix
     pixel hierarchy, not merely by increasing order by Norder/Npix (depth-first ordering).

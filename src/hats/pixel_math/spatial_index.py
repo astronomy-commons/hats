@@ -116,16 +116,18 @@ def split_to_row_groups(
     table : pa.Table
         Pixel table.
     row_group_kwargs : dict
-        if "num_rows" (int >= 1) in row_group_kwargs, limit each chunk to a maximum of
-            this many rows. e.g. if the input table has 32 rows and num_rows == 10,
-            then the chunks will have [10, 10, 10, 2] rows.
-        if "subtile_order_delta" (int >= 0) in row_group_kwargs, create row groups
-            corresponding to angular proximity, approximated by HEALPix pixels.
-            If subtile_order_delta == 0, then each row group contains objects in
-            the same HEALPix pixel of order pixel_order.
-            If subtile_order_delta == 1, then the row groups are split by HEALPix pixels
-            at order pixel_order + 1, etc.
-            Higher numbers correspond to a finer grid (smaller pixels, fewer rows per pixel).
+        additional arguments for the grouping strategy.
+
+        * if "num_rows" (int >= 1) in row_group_kwargs, limit each chunk to a maximum of
+          this many rows. e.g. if the input table has 32 rows and num_rows == 10,
+          then the chunks will have [10, 10, 10, 2] rows.
+        * if "subtile_order_delta" (int >= 0) in row_group_kwargs, create row groups
+          corresponding to angular proximity, approximated by HEALPix pixels.
+          If subtile_order_delta == 0, then each row group contains objects in
+          the same HEALPix pixel of order pixel_order.
+          If subtile_order_delta == 1, then the row groups are split by HEALPix pixels
+          at order pixel_order + 1, etc.
+          Higher numbers correspond to a finer grid (smaller pixels, fewer rows per pixel).
     pixel_order : int | None
         The HEALPix order to split when using subtile_order_delta.
 

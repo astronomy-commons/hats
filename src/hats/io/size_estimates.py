@@ -189,13 +189,17 @@ def get_mem_size_per_row(data, cols=None):
     not of loading the data. Summing a group of rows' sizes therefore estimates
     the memory needed to load that group as a partition.
 
-    Args:
-        data (pd.DataFrame or pa.Table): the data chunk to measure
-        cols (list[str] or None): if provided, only these columns are included in the
-            per-row size calculation
+    Parameters
+    ----------
+        data: pd.DataFrame or pa.Table
+            the data chunk to measure
+        cols: list[str] or None
+            if provided, only these columns are included in the per-row size calculation
 
-    Returns:
-        np.ndarray: float64 array of memory sizes for each row in the chunk.
+    Returns
+    --------
+    np.ndarray:
+        float64 array of memory sizes for each row in the chunk.
         Values may be fractional (bit-packed booleans, bitmap bits); sum before
         rounding.
     """
