@@ -66,6 +66,21 @@ def test_get_highest_order(small_sky_order1_dir):
     assert highest_order == 1
 
 
+def test_empty_partition_info():
+    """test methods, when the partition list is empty."""
+    partitions = PartitionInfo([])
+
+    highest_order = partitions.get_highest_order()
+    assert highest_order == -1
+
+    coverage = partitions.calculate_fractional_coverage()
+    assert coverage == 0.0
+
+    assert len(partitions) == 0
+
+    assert len(partitions.as_dataframe()) == 0
+
+
 def test_calculate_fractional_coverage(small_sky_order1_dir):
     """test the `calculate_fractional_coverage` method"""
     partition_info_file = paths.get_parquet_metadata_pointer(small_sky_order1_dir)
