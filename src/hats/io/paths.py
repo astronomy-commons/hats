@@ -41,7 +41,7 @@ SKYMAP_FILENAME = "skymap.fits"
 def dataset_directory(catalog_base_dir: str | Path | UPath | None) -> UPath:
     """Create path pointer for the dataset directory. This will not create the directory.
 
-    The directory name will take the HiPS standard form of::
+    The directory name will take the HATS standard form of::
 
         <catalog_base_dir>/dataset/
 
@@ -67,7 +67,7 @@ def pixel_directory(
     """Create path pointer for a pixel directory. This will not create the directory.
 
     One of pixel_number or directory_number is required. The directory name will
-    take the HiPS standard form of::
+    take the HATS standard form of::
 
         <catalog_base_dir>/dataset/Norder=<pixel_order>/Dir=<directory number>
 
@@ -181,7 +181,7 @@ def pixel_catalog_file(
     """Create path *pointer* for a pixel catalog file. This will not create the directory
     or file.
 
-    The catalog file name will take the HiPS standard form of::
+    The catalog file name will take the HATS standard form of::
 
         <catalog_base_dir>/Norder=<pixel_order>/Dir=<directory number>/Npix=<pixel_number>.parquet
 
@@ -236,7 +236,7 @@ def new_pixel_catalog_file(
     In the event that you are writing to a per-pixel directory, you will also need a name
     for the new parquet file.
 
-    The catalog file name will take the HiPS standard form of::
+    The catalog file name will take the HATS standard form of::
 
         <catalog_base_dir>/Norder=<pixel_order>/Dir=<directory number>/Npix=<pixel_number>.parquet
 
