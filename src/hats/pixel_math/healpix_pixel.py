@@ -93,7 +93,7 @@ class HealpixPixel:
         """Directory number for the pixel.
 
         This is necessary for file systems that limit to 10,000 subdirectories.
-        The directory name will take the HiPS standard form of::
+        The directory name will take the HATS standard form of::
 
             <catalog_base_dir>/Norder=<pixel_order>/Dir=<directory number>
 
